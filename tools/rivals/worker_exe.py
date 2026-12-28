@@ -41,6 +41,22 @@ def pcm(wav, rate, kind):
     return (x.astype("<f4") if kind == "f32" else np.clip(np.rint(x * 32767), -32768, 32767).astype("<i2")).tobytes()
 
 
+def ubersdr(root, wav):
+    """UberSDR receiver extension. Only decode events append text. Pending events are revisions."""
+    sr, x = wavfile.read(wav)
+    if x.ndim != 1 or x.dtype != np.dtype("<i2"):
+        raise ValueError("expected a mono 16-bit PCM WAV")
+    out = call([f"{root}/ubersdr/cw-decoder", "--sample-rate", str(sr)], x.tobytes(),
+               {"CW_DECODER_PENDING": "1"})
+    parts = []
+    for event in map(json.loads, out.splitlines()):
+        if event["type"] == "decode":
+            parts.append(event["text"])
+        elif event["type"] not in ("stats", "pending"):
+            raise ValueError(f"unexpected cw-decoder event: {event}")
+    return "".join(parts)
+
+
 def sherlock(root, wav):
     out = call([f"{root}/{BUILT}/SherlockMorse/release/cwtool", "decode", wav])
     return re.findall(r"^\s+[\d.]+ Hz: (.*)$", out.split("Spots:")[0], re.M)

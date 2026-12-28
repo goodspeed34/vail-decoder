@@ -25,6 +25,7 @@ DECODERS = {
     "morsedesk": (PY, ["python", "%H/worker.py", "morsedesk", "%R"], 4),
     "cw_decoder": (PY, ["python", "%H/worker.py", "cw_decoder", "%R"], 4),
     "picw": (PY, ["python", "%H/worker.py", "picw", "%R"], 4),
+    "ubersdr": (EXE, ["python3", "%H/worker_exe.py", "ubersdr", "%R"], 5),
 }
 for _n in ("sherlock", "morse_rs", "morse_rs_all", "modern_cw", "modern_cw_classic", "cw4i", "ggmorse", "multimon", "morsedec", "x6x00", "csdr_skimmer", "manta", "fldigi", "fldigi_18"):
     DECODERS[_n] = (EXE, ["python3", "%H/worker_exe.py", _n, "%R"], 6)
@@ -39,6 +40,7 @@ FILES = {
     "morsedesk": ["morsedesk/morsedesk"],
     "cw_decoder": ["cw-decoder"],
     "picw": ["pi-cw"],
+    "ubersdr": ["ubersdr/cw-decoder"],
     "sherlock": ["_build/SherlockMorse/release/cwtool"],
     "morse_rs": ["_build/morse-rs/release/morse"],
     "morse_rs_all": ["_build/morse-rs/release/morse"],
